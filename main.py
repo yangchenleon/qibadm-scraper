@@ -66,10 +66,19 @@ def crawl_series(series_id, session):
                     # 替换产品列表为 AJAX 返回的完整列表
                     full_products = []
                     for item in ajax_data['data']:
+                        link = item['link']
+                        # 鲁棒的 URL 补全逻辑
+                        if link.startswith('//'):
+                            full_url = f"https:{link}"
+                        elif link.startswith('/'):
+                            full_url = f"https://acg.78dm.net{link}"
+                        else:
+                            full_url = link
+                            
                         full_products.append({
-                            "id": item['link'].split('/')[-1].split('.')[0],
+                            "id": link.split('/')[-1].split('.')[0],
                             "name": item['name'],
-                            "url": f"https://acg.78dm.net{item['link']}" if item['link'].startswith('/') else item['link']
+                            "url": full_url
                         })
                     g_info['products'] = full_products
                     print(f"    - AJAX 获取成功，更新后产品数: {len(full_products)}")

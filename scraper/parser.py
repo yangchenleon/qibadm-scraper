@@ -106,14 +106,24 @@ class Parser:
             link_tag = item.find('a')
             name_tag = item.find('p')
             if link_tag and name_tag:
-                p_url = link_tag.get('href')
+                p_url = link_tag.get('href', '')
                 # 提取 ID，URL 格式通常是 /ct/74041.html
                 match = re.search(r'/ct/(\d+)\.html', p_url)
                 if match:
                     p_id = match.group(1)
+                    # 鲁棒的 URL 补全逻辑
+                    if p_url.startswith('//'):
+                        final_url = f"https:{p_url}"
+                    elif p_url.startswith('/'):
+                        final_url = f"https://acg.78dm.net{p_url}"
+                    elif not p_url.startswith('http'):
+                        final_url = f"https://acg.78dm.net/{p_url}"
+                    else:
+                        final_url = p_url
+                        
                     products.append({
                         "id": p_id,
                         "name": name_tag.get_text(strip=True),
-                        "url": p_url if p_url.startswith('http') else f"https://acg.78dm.net{p_url}"
+                        "url": final_url
                     })
         return products

@@ -10,6 +10,7 @@ def export_to_csv(output_path="data/export_relations.csv"):
     results = session.query(
         Series.name.label('series_name'),
         Group.name.label('group_name'),
+        Product.id.label('product_id'),
         Product.name.label('product_name'),
         Product.factory,
         Product.release_date,
@@ -27,13 +28,14 @@ def export_to_csv(output_path="data/export_relations.csv"):
         writer = csv.writer(f)
         # 更新表头，加入详情字段
         writer.writerow([
-            'Series', 'Group', 'Product', 
+            'ID', 'Series', 'Group', 'Product', 
             'Factory', 'Release Date', 'Price', 
             'Scale', 'Category', 'URL'
         ])
         
         for row in results:
             writer.writerow([
+                row.product_id,
                 row.series_name, 
                 row.group_name, 
                 row.product_name,
